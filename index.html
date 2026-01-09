@@ -1,0 +1,471 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VISHAL NEWS</title>
+    <style>
+        /* ================= DOPAMINE THEME ================= */
+        :root {
+            /* Rich Gradients for Visual Stimulation */
+            --primary-gradient: linear-gradient(135deg, #FF512F 0%, #DD2476 100%); /* Exciting Red-Pink */
+            --secondary-color: #FFFFFF;
+            --accent-color: #FFC107;
+            --bg-color: #F0F2F5; /* Soft Gray (Easy on eyes) */
+            --card-bg: #FFFFFF;
+            --text-color: #2D3436;
+            --gray-text: #636e72;
+            --shadow-soft: 0 10px 20px rgba(0,0,0,0.05), 0 6px 6px rgba(0,0,0,0.05); /* Soft Shadow */
+            --shadow-float: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22); /* Floating Shadow */
+            --font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+            --border-radius: 16px;
+        }
+
+        [data-theme="dark"] {
+            --primary-gradient: linear-gradient(135deg, #b721ff 0%, #21d4fd 100%); /* Cyberpunk Vibes */
+            --bg-color: #121212; /* True Black for OLED */
+            --card-bg: #1E1E1E;
+            --text-color: #F5F6FA;
+            --gray-text: #B2BEC3;
+            --shadow-soft: 0 10px 20px rgba(0,0,0,0.3);
+            --shadow-float: 0 14px 28px rgba(0,0,0,0.5);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding-bottom: 100px; /* Space for Floating Controls */
+            transition: background-color 0.4s ease;
+            overscroll-behavior-y: none;
+        }
+
+        /* --- HEADER (Visual Anchor) --- */
+        header {
+            background: var(--primary-gradient);
+            color: #FFF;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .theme-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: #FFF;
+            padding: 8px 12px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            backdrop-filter: blur(5px);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .theme-btn:active { transform: scale(0.9) rotate(20deg); }
+
+        /* --- CATEGORY BAR (Smooth Scroll) --- */
+        .category-bar {
+            display: flex;
+            overflow-x: auto;
+            padding: 15px 10px;
+            gap: 10px;
+            scroll-behavior: smooth;
+        }
+        .category-bar::-webkit-scrollbar { display: none; }
+
+        .category-btn {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .category-btn.active {
+            background: var(--accent-color);
+            color: #000;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+        }
+
+        /* --- NEWS CARDS (The Dopamine Content) --- */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 15px; }
+        
+        #news-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding-top: 20px;
+        }
+
+        .news-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            /* Animation Setup */
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUpFade 0.6s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+        }
+
+        /* Staggered Animation Delay for cards */
+        .news-card:nth-child(1) { animation-delay: 0.1s; }
+        .news-card:nth-child(2) { animation-delay: 0.2s; }
+        .news-card:nth-child(3) { animation-delay: 0.3s; }
+        .news-card:nth-child(n+4) { animation-delay: 0.4s; }
+
+        @keyframes slideUpFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .news-card:active { transform: scale(0.98); transition: transform 0.1s; } /* Tactile feel */
+
+        .news-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 4px solid var(--accent-color);
+        }
+
+        .news-content { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+        
+        .news-content h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            color: var(--text-color);
+        }
+        
+        .news-content p {
+            font-size: 0.9rem;
+            color: var(--gray-text);
+            margin-bottom: 15px;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .read-more-btn {
+            align-self: flex-start;
+            background: var(--text-color);
+            color: var(--card-bg);
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* --- FLOATING ACTION BUTTONS (Control Center) --- */
+        .fab-container {
+            position: fixed;
+            bottom: 25px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 9999;
+        }
+
+        .fab {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-float);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        /* Share Button */
+        .fab-share {
+            background: #25D366; /* WhatsApp Greenish color for sharing */
+        }
+
+        /* Refresh Button */
+        .fab-refresh {
+            background: var(--accent-color);
+            color: #333;
+            animation: pulse-glow 2s infinite;
+        }
+
+        .fab:active { transform: scale(0.8); } /* Dopamine squeeze effect */
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.7); }
+            70% { box-shadow: 0 0 0 12px rgba(255, 193, 7, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0); }
+        }
+
+        /* --- AD WRAPPERS (Clean & Hidden) --- */
+        .ad-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        iframe { border: none; background: transparent; }
+        
+        .loader { text-align: center; padding: 2rem; color: var(--gray-text); font-weight: 600; }
+        .error-message { text-align: center; padding: 2rem; color: #ff6b6b; }
+
+        @media (min-width: 768px) { #news-container { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { #news-container { grid-template-columns: repeat(3, 1fr); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-content">
+            <h1>VISHAL NEWS</h1>
+            <button id="themeToggle" class="theme-btn">🌙</button>
+        </div>
+        
+        <!-- Header Ad -->
+        <div class="ad-wrapper">
+             <iframe title="ad-header" loading="lazy" referrerpolicy="no-referrer"
+                    sandbox="allow-scripts allow-same-origin allow-popups"
+                    style="width:320px; height:50px;"
+                    srcdoc='<!doctype html><html><body style="margin:0;padding:0;display:flex;justify-content:center;background:transparent;"><script>atOptions={"key":"c4366c4085fcdda24cbc67466872cb64","format":"iframe","height":50,"width":320,"params":{}};</script><script src="https://www.highperformanceformat.com/c4366c4085fcdda24cbc67466872cb64/invoke.js"></script></body></html>'>
+            </iframe>
+        </div>
+
+        <div class="category-bar" id="categoryBar"></div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Native Ad (Blend in) -->
+        <div class="ad-wrapper">
+            <iframe title="ad-native" loading="lazy" referrerpolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin allow-popups"
+                style="width:300px; height:250px;"
+                srcdoc='<!doctype html><html><body style="margin:0;padding:0;display:flex;justify-content:center;background:transparent;"><script>atOptions={"key":"80ee6cfbdce59af5b1a823f931c674f1","format":"iframe","height":250,"width":300,"params":{}};</script><script src="https://www.highperformanceformat.com/80ee6cfbdce59af5b1a823f931c674f1/invoke.js"></script></body></html>'>
+            </iframe>
+        </div>
+
+        <div id="news-container"></div>
+        <div id="loader" class="loader" style="display: none;">खबरें आ रही हैं...</div>
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+
+        <!-- Bottom Ad -->
+        <div class="ad-wrapper">
+             <iframe title="ad-bottom" loading="lazy" referrerpolicy="no-referrer"
+                sandbox="allow-scripts allow-same-origin allow-popups"
+                style="width:300px; height:250px;"
+                srcdoc='<!doctype html><html><body style="margin:0;padding:0;display:flex;justify-content:center;background:transparent;"><script>atOptions={"key":"80ee6cfbdce59af5b1a823f931c674f1","format":"iframe","height":250,"width":300,"params":{}};</script><script src="https://www.highperformanceformat.com/80ee6cfbdce59af5b1a823f931c674f1/invoke.js"></script></body></html>'>
+            </iframe>
+        </div>
+
+    </main>
+
+    <!-- FLOATING CONTROLS (Dopamine Triggers) -->
+    <div class="fab-container">
+        <!-- Share Button -->
+        <button class="fab fab-share" onclick="shareApp()" aria-label="Share">
+            🔗
+        </button>
+        <!-- Refresh Button -->
+        <button class="fab fab-refresh" onclick="refreshPage()" aria-label="Refresh">
+            ↻
+        </button>
+    </div>
+
+    <footer>
+        <div class="container" style="text-align: center; color: var(--gray-text); padding: 20px; font-size: 0.8rem;">
+            Powered by VISHAL News  & जय श्री राधा कृष्ण 
+        </div>
+    </footer>
+
+    <!-- ADSTERRA SOCIAL BAR (The Money Maker) -->
+    <script src="https://pl28376808.effectivegatecpm.com/2a/05/b6/2a05b6343c9e83bff001baf262a8b1d9.js"></script>
+
+    <script>
+        // --- SHARE LOGIC (Native Sharing) ---
+        async function shareApp() {
+            const shareData = {
+                title: 'Vishal News',
+                text: 'अभी देखो सबसे तेज़ और ताज़ा खबरें Vishal News पर!',
+                url: window.location.href // App Link
+            };
+
+            // Haptic Feedback (Vibration) if supported
+            if (navigator.vibrate) navigator.vibrate(50);
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                } catch (err) {
+                    console.log('Error sharing:', err);
+                }
+            } else {
+                // Fallback for browsers without share API
+                alert('URL कॉपी कर ली गई है! दोस्तों को भेजें।');
+                navigator.clipboard.writeText(window.location.href);
+            }
+        }
+
+        // --- REFRESH LOGIC ---
+        function refreshPage() {
+            if (navigator.vibrate) navigator.vibrate(50); // Tactile feel
+            
+            // Icon rotate animation
+            const btn = document.querySelector('.fab-refresh');
+            btn.style.transform = "rotate(360deg)";
+            setTimeout(() => { location.reload(); }, 300);
+        }
+
+        // --- THEME LOGIC ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const rootElement = document.documentElement;
+        
+        // Load Theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) { rootElement.setAttribute('data-theme', savedTheme); updateIcon(savedTheme); }
+
+        themeToggleBtn.addEventListener('click', () => {
+            const currentTheme = rootElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            rootElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateIcon(newTheme);
+            if (navigator.vibrate) navigator.vibrate(20);
+        });
+        function updateIcon(theme) { themeToggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙'; }
+
+        // --- NEWS LOGIC ---
+        const API_KEY = "ca0b313811a7368d0edc8cad3fb08e90"; 
+        const BASE_URL = "https://gnews.io/api/v4/top-headlines";
+        const gnewsCategories = [
+            { displayName: "🔥 मुख्य", apiName: "general" }, // Emojis add visual appeal
+            { displayName: "🌍 विश्व", apiName: "world" },
+            { displayName: "🇮🇳 भारत", apiName: "nation" },
+            { displayName: "📈 व्यापार", apiName: "business" },
+            { displayName: "🤖 टेक", apiName: "technology" },
+            { displayName: "🎬 सिनेमा", apiName: "entertainment" },
+            { displayName: "🏏 खेल", apiName: "sports" },
+            { displayName: "🚀 विज्ञान", apiName: "science" },
+            { displayName: "🏥 हेल्थ", apiName: "health" }
+        ];
+        let currentCategory = gnewsCategories[0].apiName;
+        const newsContainer = document.getElementById('news-container');
+        const categoryBar = document.getElementById('categoryBar');
+        const loader = document.getElementById('loader');
+        const errorMessage = document.getElementById('errorMessage');
+
+        function createCategoryButtons() {
+            gnewsCategories.forEach(category => {
+                const button = document.createElement('button');
+                button.classList.add('category-btn');
+                button.textContent = category.displayName;
+                button.addEventListener('click', () => { 
+                    if (navigator.vibrate) navigator.vibrate(20);
+                    currentCategory = category.apiName; 
+                    fetchNews(); 
+                    updateActiveButton(button); 
+                });
+                categoryBar.appendChild(button);
+            });
+            // Set first button active
+            if(categoryBar.firstChild) categoryBar.firstChild.classList.add('active');
+        }
+
+        function updateActiveButton(activeBtn) {
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            activeBtn.classList.add('active');
+        }
+
+        async function fetchNews() {
+            loader.style.display = 'block'; errorMessage.style.display = 'none'; newsContainer.innerHTML = ''; 
+            const url = `${BASE_URL}?category=${currentCategory}&lang=hi&country=in&max=12&apikey=${API_KEY}`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (!response.ok) throw new Error(data.message || "Network Error");
+                
+                if (data.totalArticles === 0) displayNews([]); 
+                else displayNews(data.articles);
+                
+            } catch (error) { displayError(`कनेक्शन में दिक्कत है: ${error.message}`); } 
+            finally { loader.style.display = 'none'; }
+        }
+
+        function displayNews(articles) {
+            if (!articles || articles.length === 0) { 
+                newsContainer.innerHTML = '<p class="error-message">अभी कोई खबर नहीं है...</p>'; return; 
+            }
+
+            articles.forEach(article => {
+                if (!article.title) return; 
+                
+                const newsCard = document.createElement('div'); 
+                newsCard.classList.add('news-card');
+
+                let imageHtml = article.image 
+                    ? `<img src="${article.image}" loading="lazy" onerror="this.parentElement.innerHTML='<div class=\\'no-image\\'><span>Image Not Found</span></div>';">` 
+                    : `<div class="no-image"><span>Vishal News</span></div>`;
+                
+                newsCard.innerHTML = `
+                    ${imageHtml}
+                    <div class="news-content">
+                        <h3>${article.title}</h3>
+                        <p>${article.description || 'पूरी खबर पढ़ने के लिए नीचे बटन दबाएं...'}</p> 
+                        <a href="${article.url}" target="_blank" class="read-more-btn">👉 पूरी खबर पढ़ें</a>
+                    </div>
+                `;
+                newsContainer.appendChild(newsCard);
+            });
+        }
+        
+        function displayError(message) { 
+            newsContainer.innerHTML = ''; 
+            errorMessage.textContent = message; 
+            errorMessage.style.display = 'block'; 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { createCategoryButtons(); fetchNews(); });
+    </script>
+</body>
+</html>
